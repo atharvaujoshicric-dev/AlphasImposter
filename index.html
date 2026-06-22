@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Alpha's Imposter</title>
+<style>
+  :root{
+    --bg:#0E0D14;
+    --bg2:#15131F;
+    --card:#1B1926;
+    --card2:#221F30;
+    --text:#EFEBFA;
+    --dim:#8D89A0;
+    --crew:#9D8CFF;
+    --crew-dim:#3A3360;
+    --imp:#FF5C72;
+    --imp-dim:#5A2530;
+    --gold:#F2C14E;
+    --border:rgba(255,255,255,0.09);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(157,140,255,0.10), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(255,92,114,0.08), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+    -webkit-text-size-adjust:100%;
+  }
+  .display{
+    font-family:"Arial Black","Helvetica Neue",Impact,sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .mono{
+    font-family:"SF Mono","Courier New",Consolas,monospace;
+  }
+  #app{
+    width:100%;
+    max-width:430px;
+  }
+  .screen{
+    display:none;
+    flex-direction:column;
+    gap:18px;
+    animation:fadeUp .35s ease;
+  }
+  .screen.active{display:flex;}
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:28px 24px;
+    position:relative;
+    box-shadow:0 20px 50px rgba(0,0,0,0.45);
+  }
+
+  .eyebrow{
+    font-size:11px;
+    color:var(--dim);
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    margin:0 0 4px;
+  }
+  h1.display{
+    font-size:34px;
+    line-height:1.05;
+    margin:0;
+    color:var(--text);
+  }
+  h1.display span{color:var(--gold);}
+  .tagline{
+    color:var(--dim);
+    font-size:14.5px;
+    margin:10px 0 0;
+    line-height:1.5;
+  }
+
+  .stamp{
+    position:absolute;
+    top:18px;
+    right:18px;
+    border:2px solid var(--imp);
+    color:var(--imp);
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:0.14em;
+    padding:4px 8px;
+    border-radius:6px;
+    transform:rotate(8deg);
+    opacity:0.85;
+    font-family:"Arial Black",sans-serif;
+  }
+
+  .howto{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .howto li{
+    display:flex;
+    gap:12px;
+    font-size:13.5px;
+    color:var(--dim);
+    align-items:flex-start;
+    line-height:1.4;
+  }
+  .howto b{color:var(--text); font-weight:600;}
+  .howto .num{
+    flex:0 0 auto;
+    width:22px; height:22px;
+    border-radius:6px;
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--gold);
+    font-family:"SF Mono",monospace;
+    font-size:11px;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  .btn{
+    appearance:none;
+    border:none;
+    border-radius:14px;
+    padding:16px 18px;
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    width:100%;
+    transition:transform .12s ease, filter .12s ease, opacity .12s ease;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:linear-gradient(180deg,#F8D67A,var(--gold));
+    color:#241B05;
+  }
+  .btn-primary:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text);
+  }
+  .btn-danger{
+    background:linear-gradient(180deg,#FF7C8E,var(--imp));
+    color:#2A0610;
+  }
+  .btn-link{
+    background:none;
+    border:none;
+    color:var(--dim);
+    text-decoration:underline;
+    font-size:12.5px;
+    cursor:pointer;
+    padding:6px;
+    width:auto;
+    align-self:center;
+    font-family:inherit;
+  }
+
+  label.field-label{
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--dim);
+    display:block;
+    margin-bottom:8px;
+  }
+  input[type="number"], input[type="text"]{
+    width:100%;
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:12px;
+    padding:14px 14px;
+    font-size:16px;
+    font-family:inherit;
+    outline:none;
+  }
+  input[type="number"]:focus, input[type="text"]:focus{
+    border-color:var(--gold);
+  }
+  .error-text{
+    color:var(--imp);
+    font-size:12.5px;
+    min-height:16px;
+    margin-top:-6px;
+  }
+
+  .name-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-height:46vh;
+    overflow-y:auto;
+    padding-right:2px;
+    margin:-2px;
+    padding:2px;
+  }
+  .name-row .field-label{margin-bottom:6px;}
+
+  /* Pass screen */
+  .pass-card{
+    text-align:center;
+    padding:40px 24px;
+  }
+  .pass-icon{
+    width:56px;height:56px;
+    border-radius:50%;
+    background:var(--card2);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 18px;
+    font-size:24px;
+  }
+  .pass-name{
+    font-size:24px;
+    margin:6px 0 2px;
+  }
+  .pass-sub{color:var(--dim); font-size:13px;}
+
+  /* Reveal */
+  .agent-tab{
+    display:inline-flex;
+    align-self:flex-start;
+    gap:6px;
+    font-size:11px;
+    letter-spacing:0.14em;
+    color:var(--dim);
+    background:var(--card2);
+    border:1px solid var(--border);
+    padding:6px 10px;
+    border-radius:8px;
+  }
+  .agent-tab .mono{color:var(--gold);}
+
+  .word-window{
+    position:relative;
+    min-height:170px;
+    border-radius:16px;
+    overflow:hidden;
+    background:var(--bg2);
+    border:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  .word-inner{
+    padding:20px;
+  }
+  .role-label{
+    font-size:11px;
+    letter-spacing:0.16em;
+    margin-bottom:10px;
+  }
+  .role-label.crew{color:var(--crew);}
+  .role-label.imp{color:var(--imp);}
+  .word-text{
+    font-size:30px;
+    line-height:1.2;
+    word-break:break-word;
+  }
+  .word-text.crew{color:var(--crew);}
+  .word-text.imp{color:var(--imp);}
+  .hint-note{
+    font-size:11.5px;
+    color:var(--dim);
+    margin-top:10px;
+  }
+
+  .redacted-bar{
+    position:absolute;
+    inset:0;
+    background:
+      repeating-linear-gradient(135deg, #0A0A0E, #0A0A0E 10px, #121017 10px, #121017 20px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    transition:transform .22s ease, opacity .22s ease;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
+    touch-action:none;
+  }
+  .redacted-bar svg{opacity:0.8;}
+  .redacted-prompt{
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:#A7A2BD;
+    text-align:center;
+    line-height:1.5;
+  }
+  .word-window.revealed .redacted-bar{
+    transform:translateY(-100%);
+    opacity:0;
+    pointer-events:none;
+  }
+
+  /* Ready / playing summary */
+  .stat-row{
+    display:flex;
+    gap:12px;
+  }
+  .stat-box{
+    flex:1;
+    background:var(--card2);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px;
+    text-align:center;
+  }
+  .stat-box .num{
+    font-size:22px;
+    color:var(--gold);
+    margin-bottom:2px;
+  }
+  .stat-box .lbl{
+    font-size:10.5px;
+    color:var(--dim);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+
+  /* Timer */
+  .timer-wrap{
+    text-align:center;
+    padding:10px 0 4px;
+  }
+  .timer{
+    font-size:54px;
+    color:var(--gold);
+    letter-spacing:0.02em;
+  }
+  .timer.urgent{
+    color:var(--imp);
+    animation:pulse 1s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:0.55;}
+  }
+  .progress-track{
+    height:6px;
+    border-radius:4px;
+    background:var(--card2);
+    overflow:hidden;
+    margin-top:14px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--gold),var(--imp));
+    width:100%;
+    transition:width 1s linear;
+  }
+  .playing-sub{
+    text-align:center;
+    color:var(--dim);
+    font-size:13px;
+    margin-top:-6px;
+  }
+
+  /* Voting */
+  .agent-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    max-height:44vh;
+    overflow-y:auto;
+    padding:2px;
+  }
+  .agent-chip{
+    background:var(--card2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 10px;
+    text-align:center;
+    font-size:14px;
+    cursor:pointer;
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .agent-chip.selected{
+    border-color:var(--gold);
+    background:rgba(242,193,78,0.12);
+    color:var(--gold);
+    font-weight:700;
+  }
+
+  /* Result */
+  .verdict{
+    text-align:center;
+    padding:14px 0 4px;
+  }
+  .verdict .badge{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:0.14em;
+    padding:5px 10px;
+    border-radius:8px;
+    margin-bottom:10px;
+  }
+  .badge.win{background:rgba(157,140,255,0.15); color:var(--crew);}
+  .badge.lose{background:rgba(255,92,114,0.15); color:var(--imp);}
+  .verdict h2{
+    font-size:21px;
+    margin:0;
+  }
+  .case-file{
+    background:var(--card2);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    font-size:14px;
+    line-height:1.7;
+  }
+  .case-file .k{color:var(--dim); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; display:block; margin-bottom:3px;}
+  .case-file .v{color:var(--text); font-size:15.5px;}
+  .case-file .v.gold{color:var(--gold);}
+  .case-file .v.imp{color:var(--imp);}
+  .divider{height:1px; background:var(--border); margin:12px 0;}
+
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- LANDING -->
+  <section class="screen active" id="screen-landing">
+    <div class="card">
+      <div class="stamp">CLASSIFIED</div>
+      <p class="eyebrow">Pass-and-play party game</p>
+      <h1 class="display">Alpha's <span>Imposter</span></h1>
+      <p class="tagline">One word goes out to every agent. The imposters only get a signal. Find them before time runs out.</p>
+    </div>
+    <div class="card">
+      <ul class="howto">
+        <li><span class="num">1</span><span><b>Set the roster.</b> Enter how many are playing and their names.</span></li>
+        <li><span class="num">2</span><span><b>Pass the device.</b> Each agent presses and holds to see their word in private.</span></li>
+        <li><span class="num">3</span><span><b>Discuss & vote.</b> Talk it out before the clock runs out, then vote out a suspect.</span></li>
+      </ul>
+    </div>
+    <button class="btn btn-primary" onclick="App.goToCount()">Begin Briefing</button>
+  </section>
+
+  <!-- PLAYER COUNT -->
+  <section class="screen" id="screen-count">
+    <div class="card">
+      <p class="eyebrow">Step 1 of 2</p>
+      <h1 class="display" style="font-size:24px;">Headcount</h1>
+      <p class="tagline" style="margin-top:6px;">How many agents are in play tonight?</p>
+    </div>
+    <div class="card">
+      <form id="countForm">
+        <label class="field-label" for="playerCountInput">Number of players</label>
+        <input type="number" id="playerCountInput" inputmode="numeric" min="3" value="4">
+        <p class="error-text" id="countError"></p>
+      </form>
+    </div>
+    <button class="btn btn-primary" onclick="App.confirmCount()">Confirm Headcount</button>
+    <button class="btn btn-link" onclick="App.goToLanding()">Back</button>
+  </section>
+
+  <!-- NAMES -->
+  <section class="screen" id="screen-names">
+    <div class="card">
+      <p class="eyebrow">Step 2 of 2</p>
+      <h1 class="display" style="font-size:24px;">Name The Agents</h1>
+      <p class="tagline" style="margin-top:6px;">Leave a field blank and we'll assign a codename.</p>
+    </div>
+    <div class="card">
+      <form id="namesForm" class="name-list"></form>
+    </div>
+    <button class="btn btn-primary" onclick="App.confirmNames()">Lock In Roster</button>
+    <button class="btn btn-link" onclick="App.goToCount()">Back</button>
+  </section>
+
+  <!-- PASS DEVICE -->
+  <section class="screen" id="screen-pass">
+    <div class="card pass-card">
+      <div class="pass-icon">📱</div>
+      <p class="eyebrow">Hand the device to</p>
+      <div class="pass-name display" id="passName" style="font-size:24px; text-transform:none; letter-spacing:0;"></div>
+      <p class="pass-sub">Everyone else, look away.</p>
+    </div>
+    <button class="btn btn-primary" onclick="App.goToReveal()">I Have The Device</button>
+  </section>
+
+  <!-- REVEAL -->
+  <section class="screen" id="screen-reveal">
+    <div class="agent-tab">AGENT <span class="mono" id="revealIndex">01</span>&nbsp;/&nbsp;<span class="mono" id="revealTotal">04</span></div>
+    <div class="card">
+      <div class="word-window" id="wordWindow">
+        <div class="word-inner">
+          <div class="role-label" id="roleLabel">YOUR WORD</div>
+          <div class="word-text" id="wordText">PIZZA</div>
+          <div class="hint-note" id="hintNote" style="display:none;">This is a category hint, not the word.</div>
+        </div>
+        <div class="redacted-bar" id="redactedBar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6V11C4 16 7.5 20.5 12 22C16.5 20.5 20 16 20 11V6L12 2Z" stroke="#A7A2BD" stroke-width="1.6"/></svg>
+          <span class="redacted-prompt">PRESS &amp; HOLD<br>TO DECLASSIFY</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="nextRevealBtn" disabled onclick="App.nextReveal()">Seen It — Pass On</button>
+  </section>
+
+  <!-- READY -->
+  <section class="screen" id="screen-ready">
+    <div class="card">
+      <p class="eyebrow">All agents briefed</p>
+      <h1 class="display" style="font-size:24px;">Ready To Deploy</h1>
+      <p class="tagline" style="margin-top:6px;">Set the device down where everyone can see it, then start the clock.</p>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="num mono" id="readyTime">2:20</div>
+        <div class="lbl">Op. Length</div>
+      </div>
+      <div class="stat-box">
+        <div class="num mono" id="readyImposters">1</div>
+        <div class="lbl">Imposters</div>
+      </div>
+      <div class="stat-box">
+        <div class="num mono" id="readyPlayers">4</div>
+        <div class="lbl">Agents</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="App.startGame()">Start Operation</button>
+  </section>
+
+  <!-- PLAYING -->
+  <section class="screen" id="screen-playing">
+    <div class="card">
+      <p class="eyebrow" style="text-align:center;">Operation in progress</p>
+      <div class="timer-wrap">
+        <div class="timer mono" id="timerDisplay">2:20</div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <p class="playing-sub">Discuss. Investigate. Trust no one.</p>
+    </div>
+    <button class="btn btn-primary" onclick="App.openVoting()">Cast Vote</button>
+    <button class="btn btn-link" onclick="App.skipToReveal()">End operation &amp; reveal case file</button>
+  </section>
+
+  <!-- TIME'S UP -->
+  <section class="screen" id="screen-timesup">
+    <div class="card" style="text-align:center;">
+      <p class="eyebrow">Operation timed out</p>
+      <h1 class="display" style="font-size:26px; color:var(--imp);">Time's Up</h1>
+      <p class="tagline" style="margin-top:6px;">Cast your final vote, agents.</p>
+    </div>
+    <button class="btn btn-primary" onclick="App.openVoting()">Cast Final Vote</button>
+    <button class="btn btn-link" onclick="App.skipToReveal()">Skip vote &amp; reveal case file</button>
+  </section>
+
+  <!-- VOTING -->
+  <section class="screen" id="screen-voting">
+    <div class="card">
+      <p class="eyebrow">Who do you suspect?</p>
+      <h1 class="display" style="font-size:22px;">Cast Your Vote</h1>
+    </div>
+    <div class="card">
+      <div class="agent-grid" id="agentGrid"></div>
+    </div>
+    <button class="btn btn-danger" id="confirmVoteBtn" disabled onclick="App.confirmVote()">Vote Out Suspect</button>
+    <button class="btn btn-link" onclick="App.cancelVoting()">Cancel</button>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="card verdict" id="verdictCard">
+      <span class="badge" id="verdictBadge">RESULT</span>
+      <h2 id="verdictTitle">Agent X was the imposter</h2>
+    </div>
+    <div class="card case-file">
+      <span class="k">The Word Was</span>
+      <span class="v gold mono" id="caseWord">PIZZA</span>
+      <div class="divider"></div>
+      <span class="k">Category Hint Given To Imposters</span>
+      <span class="v" id="caseHint">Food &amp; Drink</span>
+      <div class="divider"></div>
+      <span class="k">Imposter(s)</span>
+      <span class="v imp" id="caseImposters">Agent 02</span>
+    </div>
+    <button class="btn btn-primary" onclick="App.playAgainSameRoster()">Play Again — Same Roster</button>
+    <button class="btn btn-ghost" onclick="App.newOperation()">New Operation</button>
+  </section>
+
+</div>
+
+<script>
+const WORD_BANK = [
+  { label: "🍕 Food & Drink", items: ["Pizza","Sushi","Tacos","Ice Cream","Pancakes","Burger","Coffee","Spaghetti","Popcorn","Curry"] },
+  { label: "🐾 Animals", items: ["Elephant","Penguin","Octopus","Kangaroo","Giraffe","Dolphin","Tiger","Owl","Chameleon","Sloth"] },
+  { label: "📍 Places", items: ["Beach","Library","Airport","Hospital","Museum","Stadium","Forest","Desert","Mountain","Carnival"] },
+  { label: "🧰 Everyday Objects", items: ["Umbrella","Backpack","Mirror","Candle","Clock","Headphones","Wallet","Ladder","Pillow","Sunglasses"] },
+  { label: "🧑‍💼 Jobs & Roles", items: ["Firefighter","Chef","Pilot","Teacher","Detective","Astronaut","Photographer","Lifeguard","Plumber","Surgeon"] },
+  { label: "🏀 Sports & Games", items: ["Basketball","Chess","Bowling","Swimming","Archery","Skateboarding","Boxing","Golf","Cycling","Volleyball"] },
+  { label: "🌪️ Nature & Weather", items: ["Thunderstorm","Rainbow","Volcano","Earthquake","Snowfall","Sunrise","Waterfall","Tornado","Eclipse","Avalanche"] },
+  { label: "🏫 School & Work", items: ["Homework","Meeting","Exam","Deadline","Presentation","Internship","Whiteboard","Locker","Cubicle","Recess"] }
+];
+
+const state = {
+  players: [],        // {name, role}
+  word: "",
+  hint: "",
+  imposterCount: 0,
+  revealIndex: 0,
+  timeLimitSeconds: 0,
+  remainingSeconds: 0,
+  timerId: null,
+  timerRunning: false,
+  votedIndex: null
+};
+
+function formatTime(sec){
+  const m = Math.floor(sec/60);
+  const s = sec % 60;
+  return m + ":" + String(s).padStart(2,"0");
+}
+
+function shuffleIndices(n){
+  const arr = Array.from({length:n}, (_,i)=>i);
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+const App = {
+
+  goTo(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo(0,0);
+  },
+
+  goToLanding(){ this.goTo("screen-landing"); },
+
+  goToCount(){
+    document.getElementById("countError").textContent = "";
+    this.goTo("screen-count");
+  },
+
+  confirmCount(){
+    const input = document.getElementById("playerCountInput");
+    const errorEl = document.getElementById("countError");
+    const n = parseInt(input.value, 10);
+    if(isNaN(n) || n < 3){
+      errorEl.textContent = "Enter at least 3 agents to run an operation.";
+      return;
+    }
+    errorEl.textContent = "";
+    state.players = Array.from({length:n}, ()=>({name:"", role:"crew"}));
+    this.buildNamesForm(n);
+    this.goTo("screen-names");
+  },
+
+  buildNamesForm(n){
+    const form = document.getElementById("namesForm");
+    form.innerHTML = "";
+    for(let i=0;i<n;i++){
+      const wrap = document.createElement("div");
+      wrap.className = "name-row";
+      wrap.innerHTML =
+        '<label class="field-label" for="agentInput'+i+'">Agent ' + String(i+1).padStart(2,"0") + '</label>' +
+        '<input type="text" id="agentInput'+i+'" maxlength="24" placeholder="Agent ' + String(i+1).padStart(2,"0") + '" autocomplete="off">';
+      form.appendChild(wrap);
+    }
+  },
+
+  confirmNames(){
+    state.players.forEach((p,i)=>{
+      const val = document.getElementById("agentInput"+i).value.trim();
+      p.name = val || ("Agent " + String(i+1).padStart(2,"0"));
+    });
+    this.setupGame();
+    this.beginRevealSequence();
+  },
+
+  setupGame(){
+    const n = state.players.length;
+    state.imposterCount = Math.max(1, Math.floor(n/4));
+
+    const category = WORD_BANK[Math.floor(Math.random()*WORD_BANK.length)];
+    const word = category.items[Math.floor(Math.random()*category.items.length)];
+    state.word = word;
+    state.hint = category.label;
+
+    const order = shuffleIndices(n);
+    state.players.forEach(p => p.role = "crew");
+    for(let i=0;i<state.imposterCount;i++){
+      state.players[order[i]].role = "imposter";
+    }
+
+    state.timeLimitSeconds = 60 + n*20;
+    state.revealIndex = 0;
+  },
+
+  beginRevealSequence(){
+    state.revealIndex = 0;
+    this.showPassScreen();
+  },
+
+  showPassScreen(){
+    const p = state.players[state.revealIndex];
+    document.getElementById("passName").textContent = p.name;
+    this.goTo("screen-pass");
+  },
+
+  goToReveal(){
+    const i = state.revealIndex;
+    const n = state.players.length;
+    const p = state.players[i];
+
+    document.getElementById("revealIndex").textContent = String(i+1).padStart(2,"0");
+    document.getElementById("revealTotal").textContent = String(n).padStart(2,"0");
+
+    const wordWindow = document.getElementById("wordWindow");
+    wordWindow.classList.remove("revealed");
+
+    const roleLabel = document.getElementById("roleLabel");
+    const wordText = document.getElementById("wordText");
+    const hintNote = document.getElementById("hintNote");
+
+    if(p.role === "imposter"){
+      roleLabel.textContent = "NO INTEL — IMPOSTER SIGNAL";
+      roleLabel.className = "role-label imp";
+      wordText.textContent = state.hint;
+      wordText.className = "word-text imp";
+      hintNote.style.display = "block";
+    } else {
+      roleLabel.textContent = "YOUR WORD";
+      roleLabel.className = "role-label crew";
+      wordText.textContent = state.word;
+      wordText.className = "word-text crew";
+      hintNote.style.display = "none";
+    }
+
+    const nextBtn = document.getElementById("nextRevealBtn");
+    nextBtn.disabled = true;
+    nextBtn.textContent = (i === n-1) ? "Seen It — Finish Briefing" : "Seen It — Pass On";
+
+    this.goTo("screen-reveal");
+  },
+
+  nextReveal(){
+    const n = state.players.length;
+    if(state.revealIndex < n-1){
+      state.revealIndex++;
+      this.showPassScreen();
+    } else {
+      this.showReady();
+    }
+  },
+
+  showReady(){
+    document.getElementById("readyTime").textContent = formatTime(state.timeLimitSeconds);
+    document.getElementById("readyImposters").textContent = state.imposterCount;
+    document.getElementById("readyPlayers").textContent = state.players.length;
+    this.goTo("screen-ready");
+  },
+
+  startGame(){
+    state.remainingSeconds = state.timeLimitSeconds;
+    this.updateTimerDisplay();
+    this.goTo("screen-playing");
+    state.timerRunning = true;
+    clearInterval(state.timerId);
+    state.timerId = setInterval(()=>{
+      state.remainingSeconds--;
+      this.updateTimerDisplay();
+      if(state.remainingSeconds <= 0){
+        clearInterval(state.timerId);
+        state.timerRunning = false;
+        App.goTo("screen-timesup");
+      }
+    }, 1000);
+  },
+
+  updateTimerDisplay(){
+    const display = document.getElementById("timerDisplay");
+    const fill = document.getElementById("progressFill");
+    display.textContent = formatTime(Math.max(state.remainingSeconds,0));
+    const pct = Math.max(0, (state.remainingSeconds / state.timeLimitSeconds) * 100);
+    fill.style.width = pct + "%";
+    if(state.remainingSeconds <= 10){
+      display.classList.add("urgent");
+    } else {
+      display.classList.remove("urgent");
+    }
+  },
+
+  pauseTimer(){
+    if(state.timerRunning){
+      clearInterval(state.timerId);
+    }
+  },
+
+  resumeTimer(){
+    if(state.timerRunning){
+      clearInterval(state.timerId);
+      state.timerId = setInterval(()=>{
+        state.remainingSeconds--;
+        this.updateTimerDisplay();
+        if(state.remainingSeconds <= 0){
+          clearInterval(state.timerId);
+          state.timerRunning = false;
+          App.goTo("screen-timesup");
+        }
+      }, 1000);
+    }
+  },
+
+  openVoting(){
+    this.pauseTimer();
+    state.votedIndex = null;
+    const grid = document.getElementById("agentGrid");
+    grid.innerHTML = "";
+    state.players.forEach((p,i)=>{
+      const chip = document.createElement("div");
+      chip.className = "agent-chip";
+      chip.textContent = p.name;
+      chip.onclick = ()=>{
+        document.querySelectorAll(".agent-chip").forEach(c=>c.classList.remove("selected"));
+        chip.classList.add("selected");
+        state.votedIndex = i;
+        document.getElementById("confirmVoteBtn").disabled = false;
+      };
+      grid.appendChild(chip);
+    });
+    document.getElementById("confirmVoteBtn").disabled = true;
+    this.goTo("screen-voting");
+  },
+
+  cancelVoting(){
+    const cameFromTimesUp = state.remainingSeconds <= 0;
+    if(cameFromTimesUp){
+      this.goTo("screen-timesup");
+    } else {
+      this.resumeTimer();
+      this.goTo("screen-playing");
+    }
+  },
+
+  confirmVote(){
+    clearInterval(state.timerId);
+    state.timerRunning = false;
+    this.renderResult(state.votedIndex);
+  },
+
+  skipToReveal(){
+    clearInterval(state.timerId);
+    state.timerRunning = false;
+    this.renderResult(null);
+  },
+
+  renderResult(votedIndex){
+    const badge = document.getElementById("verdictBadge");
+    const title = document.getElementById("verdictTitle");
+
+    if(votedIndex === null){
+      badge.textContent = "CASE CLOSED";
+      badge.className = "badge lose";
+      title.textContent = "No vote was cast";
+    } else {
+      const voted = state.players[votedIndex];
+      if(voted.role === "imposter"){
+        badge.textContent = "CORRECT CALL";
+        badge.className = "badge win";
+        title.textContent = voted.name + " was an Imposter";
+      } else {
+        badge.textContent = "WRONG CALL";
+        badge.className = "badge lose";
+        title.textContent = voted.name + " was innocent";
+      }
+    }
+
+    document.getElementById("caseWord").textContent = state.word;
+    document.getElementById("caseHint").textContent = state.hint;
+    const imposterNames = state.players.filter(p=>p.role==="imposter").map(p=>p.name).join(", ");
+    document.getElementById("caseImposters").textContent = imposterNames;
+
+    this.goTo("screen-result");
+  },
+
+  playAgainSameRoster(){
+    this.setupGame();
+    this.beginRevealSequence();
+  },
+
+  newOperation(){
+    clearInterval(state.timerId);
+    state.players = [];
+    state.votedIndex = null;
+    this.goTo("screen-landing");
+  }
+};
+
+// Pointer handling for the redacted word reveal
+(function(){
+  const wordWindow = document.getElementById("wordWindow");
+  const bar = document.getElementById("redactedBar");
+
+  const reveal = (e)=>{
+    e.preventDefault();
+    wordWindow.classList.add("revealed");
+    document.getElementById("nextRevealBtn").disabled = false;
+  };
+  const hide = ()=>{
+    wordWindow.classList.remove("revealed");
+  };
+
+  bar.addEventListener("pointerdown", reveal);
+  bar.addEventListener("pointerup", hide);
+  bar.addEventListener("pointerleave", hide);
+  bar.addEventListener("pointercancel", hide);
+  bar.addEventListener("contextmenu", e=>e.preventDefault());
+})();
+
+// Enter-to-submit on count screen
+document.getElementById("countForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  App.confirmCount();
+});
+document.getElementById("namesForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  App.confirmNames();
+});
+</script>
+
+</body>
+</html>
